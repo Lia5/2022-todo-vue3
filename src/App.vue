@@ -13,41 +13,11 @@
         <div class="container">
             <app-lang></app-lang>
 
-            <div class="main-title">{{ this.$t("main_title") }}</div>
-            <div class="adding-box">
-                <input id="todo-field" type="text" placeholer="Введіть текст" v-bind:value="valueInput" v-on:input="handlyInput" v-on:keypress.enter="addTask">
-                <div class="btns">
-                    <button class="btn btn--primary" v-on:click="addTask">{{ this.$t("general.save") }}</button>
-                    <button class="btn btn--danger" v-on:click="hideAddingBox">{{ this.$t("general.cancel") }}</button>
-                </div>
-            </div>
-            <button class="btn-add" @click="showAddingBox">
-                <svg>
-                    <use xlink:href="#plus" />
-                </svg>
-            </button>
-            <div v-if="needDoList.length || completeList.length">
-                <div class="title">{{ this.$t("list") }}</div>
-                <ul class="list">
-                    <li v-for="(mask, index) in needDoList" :key="mask.id" class="list__item">
-                        <label>
-                            <input type="checkbox" v-on:change="doCheck(index, 'need')">
-                            <span>{{ mask.title }}</span>
-                        </label>
-                        <button class="btn-cross" @click="removeAlert(index, 'need')">
-                            <svg>
-                                <use xlink:href="#cross" />
-                            </svg>
-                        </button>
-                    </li>
-                </ul>
+            <adding-box></adding-box>
+            <div class="lists" :class="needDoList.length || completeList.length ? 'show' : ''">
+                <need-do-list></need-do-list>
                 <hr>
-                <div class="acc">
-                    <div class="acc__title" :class="isOpen === true ? 'open' : '' " @click.prevent="changeOpen()">{{ completeList.length }} {{ this.$tc("count_done", completeList.length) }}</div>
-                    <ul class="acc__content">
-                        <li v-for="(mask, index) in completeList" :key="mask.id" v-on:click="doCheck(index, 'complete')" class="done-item">{{ mask.title }}</li>
-                    </ul>
-                </div>
+                <complete-list></complete-list>
             </div>
         </div>
   </div>
@@ -55,80 +25,34 @@
 
 <script>
     import Lang from './views/components/Lang.vue'
-    import Swal from 'sweetalert2'
+    import AddingBox from './views/components/AddingBox.vue'
+    import NeedDoList from './views/components/NeedDoList.vue'
+    import CompleteList from './views/components/CompleteList.vue'
 
     export default {
         components: {
-            'app-lang': Lang
+            'app-lang': Lang,
+            'adding-box': AddingBox,
+                NeedDoList,
+            'need-do-list': NeedDoList,
+            'complete-list': CompleteList
         },
         data() {
             return {
-                valueInput: '',
                 needDoList: [],
                 completeList: [],
-                isOpen: false
             };
         },
+        // props: ['needDoList'],
         mounted () {
-
+            this.emitter.on('needDo', needDoList => {
+               this.needDoList = needDoList
+            })
+            this.emitter.on('completeDo', completeList => {
+               this.completeList = completeList
+            })
         },
         methods: {
-            showAddingBox () {
-                document.querySelector('.adding-box').classList.add('show');
-            },
-            hideAddingBox () {
-                document.querySelector('.adding-box').classList.remove('show');
-                document.getElementById('todo-field').value="";
-            },
-            handlyInput (event) {
-                this.valueInput = event.target.value;
-            },
-            addTask () {
-                if(this.valueInput === '') { return }
-                this.needDoList.push({
-                    title: this.valueInput,
-                    id: Math.random()
-                });
-                this.valueInput = '';
-            },
-            doCheck (index, type) {
-                if(type === 'need') {
-                    const completeMask = this.needDoList.splice(index, 1);
-                    this.completeList.push(...completeMask);
-                }
-                else {
-                    const noCompleteMask = this.completeList.splice(index, 1);
-                    this.needDoList.push(...noCompleteMask);
-                }
-            },
-            removeAlert (index, type) {
-                const toDoList = type === 'need' ? this.needDoList : this.completeList;
-                const self = this
-                Swal.fire({
-                    title: self.$t("shure_to_delete"),
-                    showCloseButton: false,
-                    showCancelButton: true,
-                    buttonsStyling: false,
-                    confirmButtonText: self.$t("general.yes"),
-                    cancelButtonText: self.$t("general.no"),
-                    customClass: {
-                        confirmButton: 'btn btn--primary',
-                        cancelButton: 'btn btn--danger',
-                        popup: 'swal2-popup--primary'
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        toDoList.splice(index, 1);
-                    }
-                });
-            },
-            changeOpen () {
-                if (this.isOpen === true) {
-                    this.isOpen = false
-                } else {
-                    this.isOpen = true
-                }
-            }
         }
     }
 
