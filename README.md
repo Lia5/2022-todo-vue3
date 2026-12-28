@@ -13,34 +13,34 @@ npm run serve
 ```
 npm run build
 ```
-### Ссылка на задеплоенный проект
+### Live demo
 [https://lia5-todo-vue3.netlify.app/](https://lia5-todo-vue3.netlify.app/)
-## Сделано:
-- на vue 3;
-- подключила 3 перевода  (хоть и не было в тз, но  используется везде) i18n + сделала переключатель языков;
-- в переводах используется Pluralization для разных окончаний в русском и украинском языках;
-- подключила стили scss (vue.config.js);
-- подключила sweetalert2 (для подтверждения удаления);
-- задача попадает в список также при нажатии на энтер;
-- при нажатии на "Скасувати" очищается значение, если оно было введено в инпут;
-- сворачивающаяся панель в списке выполненных задач;
-- свг вставлены через спрайт ( и одна свг - фоном);
-- состояния наведения некоторые добавлены (хотя их нет в макете), например, наведение на крестик удаления, наведение на выполненную задачу;
-- добавлена возможность переместить выполненнную задачу снова в список невыполненых (просто кликом на нее).
-- список карточек и выполненных задач изначально скрыты, если нет ни одной карточки к выполнению или выполненной.
+## What’s done:
+- built with Vue 3;
+- added 3 translations with i18n (not in the requirements, but it’s used everywhere) + a language switcher;
+- translations use pluralization to handle different word endings in Russian and Ukrainian;
+- set up SCSS styles (vue.config.js);
+- added SweetAlert2 (for delete confirmation);
+- a task can also be added to the list by pressing Enter;
+- clicking “Cancel” clears the input if something was typed in it;
+- collapsible panel for the completed tasks list;
+- SVGs are inserted via a sprite (and one SVG is used as a background);
+- added some hover states (although they’re not in the mockup), e.g. on the delete cross and on completed tasks;
+- added the ability to move a completed task back to the to-do list (just by clicking it);
+- the card list and the completed tasks list are hidden initially if there are no pending or completed cards.
 
 ## UPD:
-- удалены лишние комментарии;
-- удален неиспользуемый компонент;
-- изменения в компоненте Lang (переключатель языков):
-  * убраны ссылки в переключателях языков (вместо ссылок а используются радиобаттоны);
-  * вывод списка через v-for;
-  * слежение за изменением значения в радиобаттонах при помощи v-model. Переключение языка осуществляется при помощи @change;
-- AddTask выделено в отдельный компонент, значение из дочернего компонента передается в родительский (использовано mitt: emitter);
-- в два отдельных компонента выделены списки выполненных задач и задач для выполнения, созданы пользовательские события (emitter.emit) с передачей данных, слежение (emitter.on);
-- Переделан пункт про "список карточек и выполненных задач изначально скрыты, если нет ни одной карточки к выполнению или выполненной" - вместо v-if скрытие сделано при помощи стилей (классов), так как в родительском компоненте слежение осуществляется из дочерних компонентов;
-- исправлено отображение и исчезновение компонента добавление задачи - сделано через :class вместо ванильного js;
-- добавлена валидация на заполнение текстового поля (Поле обязательно для заполнения) - вывод текстовой ошибки.
+- removed unnecessary comments;
+- removed an unused component;
+- changes to the Lang component (language switcher):
+  * removed links from the language switcher (radio buttons are used instead);
+  * the list is rendered with v-for;
+  * the selected radio button value is tracked with v-model. The language is switched with @change;
+- moved AddTask into a separate component; the value is passed from the child component to the parent (using mitt: emitter);
+- moved the completed and pending task lists into two separate components; created custom events (emitter.emit) that pass data, and listeners for them (emitter.on);
+- reworked the initial hiding of the card list and completed tasks list: styles (classes) are used instead of v-if, since the parent component tracks changes coming from the child components;
+- fixed showing and hiding of the add task component: now done with :class instead of vanilla JS;
+- added required-field validation for the text input, with an error message.
 
 
 <!-- 
